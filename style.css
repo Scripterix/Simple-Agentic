@@ -50,6 +50,26 @@ h3 { margin: 0; font-size: 1.0625rem; overflow-wrap: anywhere; }
 .driver-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 22px; }
 dt { color: #536972; font-size: .875rem; }
 dd { margin: 6px 0 0; font-size: 1.125rem; font-weight: 600; }
+.rate-stat { grid-column: 1 / -1; padding-top: 12px; border-top: 1px solid #e1e9eb; }
+.driver-rate { color: #215940; font-size: 1.375rem; }
+.driver-warning, .days-error, .goal-warning { padding: 10px 12px; background: #fff3e2; color: #784b13; border-radius: 8px; font-size: .875rem; line-height: 1.5; }
+.driver-forecast { min-width: 0; padding: 18px; margin-bottom: 20px; border: 1px solid #d5e6dd; border-radius: 12px; background: #f3f9f5; }
+h4 { margin: 0 0 8px; font-size: 1rem; }
+.forecast-period, .forecast-baseline { margin: 0 0 10px; color: #426057; font-size: .875rem; line-height: 1.5; }
+.forecast-baseline { margin-bottom: 16px; }
+.days-label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: .9375rem; font-weight: 600; }
+.remaining-days { width: 76px; min-height: 48px; padding: 10px; border: 1px solid #91b2a1; border-radius: 8px; background: white; color: #192f37; font: inherit; font-size: 1rem; }
+.remaining-days[aria-invalid="true"] { border-color: #9c3d2c; }
+.remaining-days:disabled { background: #e7eeea; }
+.days-error { margin: 10px 0 0; }
+.goal-list { margin: 16px 0 0; }
+.goal-row { padding-block: 14px; border-top: 1px solid #d5e6dd; }
+.goal-row:last-child { padding-bottom: 0; }
+.goal-row dt { color: #426057; }
+.goal-row dd { margin-top: 6px; }
+.goal-time { display: block; font-size: 1.0625rem; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.goal-remaining { display: block; margin-top: 4px; color: #426057; font-size: .875rem; font-weight: 400; line-height: 1.5; }
+.goal-warning { display: block; margin-top: 8px; font-weight: 400; }
 details { border-top: 1px solid #e1e9eb; }
 summary { min-height: 48px; padding: 18px 0 10px; font-size: .9375rem; font-weight: 600; cursor: pointer; }
 .table-scroll { overflow-x: auto; }
@@ -95,6 +115,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12
 @media (max-width: 359px) {
   .brand-section { flex-basis: 100%; padding-left: 42px; }
   .driver-card { padding: 16px; }
+  .driver-forecast { padding: 14px; }
   .summary-card { flex-direction: column; flex-wrap: nowrap; align-items: flex-start; }
   .summary-card p { flex: auto; }
   .summary-card strong { font-size: 1.75rem; }

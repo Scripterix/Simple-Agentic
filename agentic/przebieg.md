@@ -59,3 +59,22 @@ bez niej, więc to demonstracja procedury, nie dowód ogólnej poprawy modelu.
 Źródłowy `kierowcy.json` pozostał bez zmian. SHA-256 przed i po eksperymencie:
 `A1AFDAE7769E2786FFCD472DE11E239E48AFD438FDA93E2616A0A733557C0A21`.
 Kopie i raporty z `agentic/` nie są podłączone do strony HTML.
+
+## Kolejne zadanie — obrót/h i plan tygodnia
+
+Użytkownik zlecił dodanie do strony celów 2500/3000 zł i wyboru liczby dni.
+Analityk niezależnie obliczył wzorzec z dni w Pythonie, Agent od Danych
+napisał `calculations.mjs` i testy, Dyrygent połączył moduł z HTML/CSS/JS,
+a Evaluator wykonał niezależne obliczenia i audyt kodu: **PASS, 10/10 testów**.
+
+Prognoza dla 4 dni: Jan 6 h 30 min / 9 h, Anna 7 h 01 min / 9 h 29 min,
+Piotr 6 h 34 min / 8 h 59 min dziennie. Jan przy 3 dniach: 8 h 40 min / 12 h.
+Tydzień liczymy osobno od ostatniego zapisu kierowcy; obecnie pozostają
+24–27.12.2026. Prognoza uwzględnia wyłącznie rekordy ostatniego tygodnia.
+
+Dyrygent sprawdził w przeglądarce zgodność z wzorcem, niezależne pola dni,
+walidację i odświeżanie, stany bez dni/stawki, osiągnięte i niewykonalne cele,
+zastosowanie L001 przy błędnych agregatach oraz układ 320–1440 px i tekst 200%.
+Warianty wejścia podmieniano wyłącznie w przeglądarce. Źródłowy JSON
+pozostał bez zmian. Ten etap wykorzystuje L001; nie dodawano nowej lekcji
+ani nie wprowadzano celowo błędu do implementacji.

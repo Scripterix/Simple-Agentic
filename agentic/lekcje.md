@@ -21,6 +21,10 @@ Status: **sprawdzona na dwóch przykładach — 2026-12-21**.
 - Dowód drugiej próby: pierwszy raport `wynik-2.json` dostał PASS:
   343500 gr, 172 przejazdy, 67,5 h. Agent sam zgłosił inne pole u innego
   kierowcy: Piotr, przejazdy 61 w podsumowaniu, 58 w dniach.
+- Zastosowanie w stronie (2026-12-21): `calculations.mjs` sumuje dni dla
+  podsumowań i prognozy obrotu/h. Interfejs zgłasza rozbieżności zamiast
+  korzystać z błędnych pól zbiorczych. Evaluator zaakceptował obliczenia;
+  test przeglądarkowy z błędnymi agregatami zachował poprawne sumy i cele.
 - Granica wniosku: dwa przykłady potwierdzają zastosowanie reguły w tych
   przypadkach. Nie wykonano porównania z zespołem bez lekcji, więc nie
   wykazano jej przyczynowego wpływu ani ogólnej poprawy modelu.

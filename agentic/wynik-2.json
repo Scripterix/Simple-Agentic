@@ -1,0 +1,45 @@
+{
+  "wejscie": "proba-2.json",
+  "metoda": "Sumowanie kompletnych dni każdego kierowcy; pieniądze w groszach; porównanie wszystkich pól zbiorczych z dniami.",
+  "zastosowane_lekcje": [
+    "L001"
+  ],
+  "flota": {
+    "zarobki_grosze": 343500,
+    "liczba_przejazdow": 172,
+    "liczba_godzin": 67.5
+  },
+  "kierowcy": [
+    {
+      "imie": "Jan",
+      "nazwisko": "Kowalski",
+      "zarobki_grosze": 120000,
+      "liczba_przejazdow": 60,
+      "liczba_godzin": 24
+    },
+    {
+      "imie": "Anna",
+      "nazwisko": "Nowak",
+      "zarobki_grosze": 109500,
+      "liczba_przejazdow": 54,
+      "liczba_godzin": 21.5
+    },
+    {
+      "imie": "Piotr",
+      "nazwisko": "Wiśniewski",
+      "zarobki_grosze": 114000,
+      "liczba_przejazdow": 58,
+      "liczba_godzin": 22
+    }
+  ],
+  "rozbieznosci": [
+    {
+      "imie": "Piotr",
+      "nazwisko": "Wiśniewski",
+      "pole": "liczba_przejazdow",
+      "wartosc_wejsciowa": 61,
+      "wartosc_z_dni": 58,
+      "jednostka": "przejazdy"
+    }
+  ]
+}

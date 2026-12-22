@@ -8,17 +8,17 @@ const day = (data, zarobki = 100, liczba_godzin_dziennie = 2, liczba_przejazdow 
   data, zarobki, liczba_godzin_dziennie, liczba_przejazdow,
 });
 
-test('original drivers: latest week has four days left and independently expected goal minutes', () => {
+test('sample days: each driver has independently expected remaining days and goal minutes', () => {
   const expected = [
-    { summary: { revenueCents: 120000, hours: 24, rides: 60 }, minutes: [390, 540] },
-    { summary: { revenueCents: 107000, hours: 21, rides: 54 }, minutes: [421, 569] },
-    { summary: { revenueCents: 114000, hours: 22, rides: 58 }, minutes: [394, 539] },
+    { summary: { revenueCents: 215000, hours: 41, rides: 107 }, minutes: [201, 487], totalMinutes: [401, 973] },
+    { summary: { revenueCents: 145000, hours: 28, rides: 74 }, minutes: [406, 599], totalMinutes: [1217, 1796] },
+    { summary: { revenueCents: 155000, hours: 29.5, rides: 79 }, minutes: [362, 552], totalMinutes: [1085, 1656] },
   ];
   source.kierowcy.forEach((driver, index) => {
     const week = getWeekWindow(driver.dni);
-    assert.equal(week.lastDate, '2026-12-23');
-    assert.equal(week.remainingDays, 4);
-    assert.equal(week.nextDate, '2026-12-24');
+    assert.equal(week.lastDate, index === 0 ? '2026-12-25' : '2026-12-24');
+    assert.equal(week.remainingDays, index === 0 ? 2 : 3);
+    assert.equal(week.nextDate, index === 0 ? '2026-12-26' : '2026-12-25');
     assert.equal(week.weekStart, '2026-12-21');
     assert.equal(week.weekEnd, '2026-12-27');
     const summary = summarizeDays(week.days);
@@ -27,13 +27,48 @@ test('original drivers: latest week has four days left and independently expecte
       const result = calculateGoal(summary, target, week.remainingDays);
       assert.equal(result.status, 'ready');
       assert.equal(result.dailyMinutes, expected[index].minutes[targetIndex]);
+      assert.equal(result.totalMinutes, expected[index].totalMinutes[targetIndex]);
       assert.equal(result.remainingCents, target - expected[index].summary.revenueCents);
     }
   });
 });
 
-test('Jan with three selected days: 520 and 720 minutes/day; exact total estimates', () => {
-  const summary = summarizeDays(source.kierowcy[0].dni);
+test('sample data has five days for Jan, four for others, and consistent aggregates', () => {
+  assert.equal(source.kierowcy.length, 3);
+  for (const driver of source.kierowcy) {
+    const dates = driver.dni.map(row => row.data);
+    const expectedDates = ['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24'];
+    if (driver.imie === 'Jan' && driver.nazwisko === 'Kowalski') expectedDates.push('2026-12-25');
+    assert.equal(dates.length, expectedDates.length);
+    assert.equal(new Set(dates).size, expectedDates.length);
+    assert.deepEqual([...dates].sort(), expectedDates);
+    const summary = summarizeDays(driver.dni);
+    assert.equal(Math.round(driver.zarobki * 100), summary.revenueCents);
+    assert.equal(driver.liczba_przejazdow, summary.rides);
+    assert.equal(driver.liczba_godzin_tygodniowo, summary.hours);
+  }
+  assert.deepEqual(summarizeDays(source.kierowcy.flatMap(driver => driver.dni)), {
+    revenueCents: 515000, hours: 98.5, rides: 260,
+  });
+});
+
+test('new mock December 24 records preserve all original December 21–23 records', () => {
+  const expectedHistory = [
+    [day('2026-12-21', 400, 8, 20), day('2026-12-22', 350, 7, 18), day('2026-12-23', 450, 9, 22)],
+    [day('2026-12-21', 300, 6, 15), day('2026-12-22', 420, 8, 21), day('2026-12-23', 350, 7, 18)],
+    [day('2026-12-21', 380, 7.5, 19), day('2026-12-22', 430, 8, 22), day('2026-12-23', 330, 6.5, 17)],
+  ];
+  const expectedMockDay = [day('2026-12-24', 500, 9, 25), day('2026-12-24', 380, 7, 20), day('2026-12-24', 410, 7.5, 21)];
+  source.kierowcy.forEach((driver, index) => {
+    assert.deepEqual(driver.dni.filter(row => row.data <= '2026-12-23'), expectedHistory[index]);
+    assert.deepEqual(driver.dni.filter(row => row.data === '2026-12-24'), [expectedMockDay[index]]);
+  });
+});
+
+test('historical Jan through December 23: 520 and 720 minutes/day; exact total estimates', () => {
+  const historicalDays = source.kierowcy[0].dni.filter(row => row.data <= '2026-12-23');
+  const summary = summarizeDays(historicalDays);
+  assert.deepEqual(summary, { revenueCents: 120000, hours: 24, rides: 60 });
   assert.deepEqual(calculateGoal(summary, 250000, 3), {
     status: 'ready', remainingCents: 130000, dailyMinutes: 520, totalMinutes: 1560,
   });

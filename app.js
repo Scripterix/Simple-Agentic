@@ -19,6 +19,89 @@ function formatMinutes(minutes) {
   return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, '0')} min`;
 }
 
+// Compare the saved evaluation with its actual input, independently of JSON key order.
+function dataSnapshot(value) {
+  if (Array.isArray(value)) return value.map(dataSnapshot);
+  if (value !== null && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, dataSnapshot(value[key])]));
+  }
+  return value;
+}
+
+async function displayAgentReport(data) {
+  const verdict = document.querySelector('#report-verdict');
+  const reportStatus = document.querySelector('#report-status');
+  const content = document.querySelector('#report-content');
+  content.hidden = true;
+  verdict.className = 'report-verdict';
+  verdict.textContent = 'Wczytywanie';
+  reportStatus.textContent = 'Wczytywanie zapisu pracy zespołu…';
+
+  try {
+    const response = await fetch('agentic/raport-dzien-4.json', { cache: 'no-store' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const report = await response.json();
+    if (!Array.isArray(report.kierowcy) || !report.flota?.przed || !report.flota?.po || !report.porownanie) {
+      throw new Error('Niepoprawny format raportu.');
+    }
+
+    const current = data.kierowcy.length === report.kierowcy.length && report.kierowcy.every((driver, index) => {
+      const currentDays = summarizeDays(data.kierowcy[index].dni);
+      return driver.kierowca === `${data.kierowcy[index].imie} ${data.kierowcy[index].nazwisko}`
+        && currentDays.revenueCents === driver.po[0] && currentDays.hours === driver.po[1] && currentDays.rides === driver.po[2];
+    });
+    const moneyFormat = new Intl.NumberFormat('pl-PL', { style: 'currency', currency: data.waluta });
+    verdict.textContent = current ? report.rola : 'NIEAKTUALNY';
+    verdict.classList.add(current ? 'report-approved' : 'report-attention');
+    reportStatus.textContent = current
+      ? 'Zapis analizy Analityka. L001: podsumowania pochodzą z kompletnych dni. Wartości z 24 grudnia są przykładowe.'
+      : 'Dane kierowców różnią się od zakresu zapisanego w raporcie. Poniżej historyczny raport; zmiana nie uruchamia agentów ponownie.';
+    document.querySelector('#report-meta').textContent = `Analiza z ${displayDate(report.data_analizy)}. Przed: dane do ${displayDate(report.porownanie.przed.slice(-10))} · po: dane do ${displayDate(report.porownanie.po.slice(-10))}. ${report.metoda}`;
+
+    const agents = document.createDocumentFragment();
+    for (const agent of [{ rola: report.rola, raport: report.wniosek }, { rola: 'Przyrost floty 24.12', raport: `+${moneyFormat.format(report.flota.przyrost_24_12[0] / 100)} obrotu, +${numberFormat.format(report.flota.przyrost_24_12[1])} h, +${numberFormat.format(report.flota.przyrost_24_12[2])} przejazdów.` }, { rola: 'Stawka floty', raport: `${report.flota.wyswietlenie.przed} → ${report.flota.wyswietlenie.po} zł/h (${report.flota.wyswietlenie.zmiana} zł/h).` }]) {
+      const article = document.createElement('article');
+      const heading = document.createElement('h3');
+      const text = document.createElement('p');
+      heading.textContent = agent.rola;
+      text.textContent = agent.raport;
+      article.append(heading, text);
+      agents.append(article);
+    }
+    document.querySelector('#report-agents').replaceChildren(agents);
+
+    const rows = document.createDocumentFragment();
+    for (const driver of report.kierowcy) {
+      const row = document.createElement('tr');
+      const values = [
+        driver.kierowca,
+        `${moneyFormat.format(driver.po[0] / 100)} (+${moneyFormat.format(driver.przyrost_24_12[0] / 100)})`,
+        `${numberFormat.format(driver.po[1])} h (+${numberFormat.format(driver.przyrost_24_12[1])})`,
+        `${numberFormat.format(driver.po[2])} (+${numberFormat.format(driver.przyrost_24_12[2])})`,
+        `${driver.wyswietlenie.przed} → ${driver.wyswietlenie.po} (${driver.wyswietlenie.zmiana})`,
+        formatMinutes(driver.minuty_dziennie.cel_2500),
+        formatMinutes(driver.minuty_dziennie.cel_3000),
+      ];
+      for (const [index, value] of values.entries()) {
+        const cell = document.createElement(index === 0 ? 'th' : 'td');
+        if (index === 0) cell.scope = 'row';
+        cell.textContent = value;
+        row.append(cell);
+      }
+      rows.append(row);
+    }
+    document.querySelector('#report-results').replaceChildren(rows);
+    document.querySelector('#report-overview').textContent = `Flota: ${moneyFormat.format(report.flota.po[0] / 100)} obrotu (+${moneyFormat.format(report.flota.przyrost_24_12[0] / 100)}) · ${numberFormat.format(report.flota.po[1])} h (+${numberFormat.format(report.flota.przyrost_24_12[1])}) · ${numberFormat.format(report.flota.po[2])} przejazdów (+${numberFormat.format(report.flota.przyrost_24_12[2])}). Stawka: ${report.flota.wyswietlenie.przed} → ${report.flota.wyswietlenie.po} zł/h (${report.flota.wyswietlenie.zmiana} zł/h).`;
+    document.querySelector('#report-caption').textContent = `Porównanie po przykładowym dniu ${displayDate(report.porownanie.dodany_dzien)}; prognoza na trzy kolejne dni.`;
+    document.querySelector('#report-note').textContent = `Prognoza zakłada 3 dni, ${displayDate(report.prognoza.od)}–${displayDate(report.prognoza.do)}. Zmiana stawki jest liczona przed zaokrągleniem wartości do wyświetlenia. ${report.uwaga_o_zaokragleniach} To statyczny zapis analizy Analityka z tej sesji; suwaki dni w kartach wyżej przeliczają JavaScript i nie uruchamiają agentów. Tabelę raportu na telefonie można przesuwać poziomo.`;
+    content.hidden = false;
+  } catch (error) {
+    verdict.textContent = 'BRAK RAPORTU';
+    verdict.classList.add('report-attention');
+    reportStatus.textContent = `Nie udało się wczytać raportu zespołu (${error.message}). Dane kierowców są wyświetlane niezależnie.`;
+  }
+}
+
 function displayForecast(card, driver, moneyFormat) {
   const week = getWeekWindow(driver.dni);
   const weekSummary = summarizeDays(week?.days ?? []);
@@ -170,6 +253,7 @@ async function loadData() {
     dashboard.hidden = false;
     status.textContent = data.kierowcy.length ? `Wczytano kierowców: ${data.kierowcy.length}.` : 'Brak kierowców w pliku.';
     status.hidden = data.kierowcy.length > 0;
+    await displayAgentReport(data);
   } catch (error) {
     status.classList.add('error');
     status.textContent = `Nie udało się wyświetlić danych. ${error.message}`;

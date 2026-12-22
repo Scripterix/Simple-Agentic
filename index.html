@@ -37,6 +37,25 @@
           <div id="drivers" class="drivers-grid"></div>
         </section>
         <p class="data-note">Dane przykładowe · Obrót przed odliczeniem kosztów. Prognoza zakłada utrzymanie dotychczasowego obrotu na godzinę; tempo może się zmienić, zwłaszcza w święta. Czas zaokrąglamy w górę do pełnej minuty.</p>
+
+        <section id="agent-report" class="agent-report" aria-labelledby="report-heading">
+          <div class="section-heading"><h2 id="report-heading">Raport zespołu agentów</h2><span id="report-verdict" class="report-verdict">Wczytywanie</span></div>
+          <p id="report-status" class="report-status" role="status">Wczytywanie zapisu pracy zespołu…</p>
+          <div id="report-content" hidden>
+            <p id="report-meta" class="report-meta"></p>
+            <div id="report-agents" class="report-agents"></div>
+            <h3 class="report-results-heading">Wyniki sprawdzone przez zespół</h3>
+            <p id="report-overview" class="report-overview"></p>
+            <div class="table-scroll report-table-scroll" tabindex="0" role="region" aria-label="Wyniki raportu agentów — tabela przewijana poziomo">
+              <table class="report-table">
+                <caption id="report-caption" class="visually-hidden"></caption>
+                <thead><tr><th scope="col">Kierowca</th><th scope="col">Obrót</th><th scope="col">Godziny</th><th scope="col">Przejazdy</th><th scope="col">Obrót/h</th><th scope="col">Do 2500 zł / dzień</th><th scope="col">Do 3000 zł / dzień</th></tr></thead>
+                <tbody id="report-results"></tbody>
+              </table>
+            </div>
+            <p id="report-note" class="report-note"></p>
+          </div>
+        </section>
       </div>
     </main>
     <footer class="container">SimpleAgentic <span>Prosty przegląd Twojej floty</span></footer>

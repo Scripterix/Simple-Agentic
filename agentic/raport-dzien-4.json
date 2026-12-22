@@ -1,0 +1,35 @@
+{
+  "rola": "Analityk",
+  "typ": "statyczny_zapis_pracy_agenta_w_sesji",
+  "data_analizy": "2026-12-22",
+  "dane_przykladowe": true,
+  "porownanie": {
+    "przed": "2026-12-21/2026-12-23",
+    "po": "2026-12-21/2026-12-24",
+    "dodany_dzien": "2026-12-24"
+  },
+  "zrodla": {
+    "poprzednie": "Poprzedni raport Analityka: Jan 1200 zł/24 h/60, Anna 1070 zł/21 h/54, Piotr 1140 zł/22 h/58.",
+    "biezace": "kierowcy.json — kompletne rekordy dzienne",
+    "sha256": "bc3e328344cd4e0c2eea5c42a7ccbdf39dc95b11aaac154ea6946976975a784b",
+    "sumy_do_23_zgodne_z_poprzednia_iteracja": true,
+    "agregaty_zgodne_z_dniami": true
+  },
+  "metoda": "Niezależne obliczenie Python/Fraction. Kwoty w groszach; obrót/h = suma obrotu / suma godzin. Zmiana stawki liczona przed zaokrągleniem.",
+  "kolejnosc_statystyk": ["obrot_gr", "godziny", "przejazdy"],
+  "jednostka_stawek": "PLN/h",
+  "kierowcy": [
+    {"kierowca":"Jan Kowalski","przed":[120000,24,60],"po":[170000,33,85],"przyrost_24_12":[50000,9,25],"stawka_przed_dokladna":"50","stawka_po_dokladna":"1700/33","stawka_dnia_24_dokladna":"500/9","zmiana_stawki_dokladna":"50/33","wyswietlenie":{"przed":"50,00","po":"51,52","zmiana":"+1,52"},"stawka_rosnie":true,"minuty_dziennie":{"cel_2500":311,"cel_3000":505}},
+    {"kierowca":"Anna Nowak","przed":[107000,21,54],"po":[145000,28,74],"przyrost_24_12":[38000,7,20],"stawka_przed_dokladna":"1070/21","stawka_po_dokladna":"725/14","stawka_dnia_24_dokladna":"380/7","zmiana_stawki_dokladna":"5/6","wyswietlenie":{"przed":"50,95","po":"51,79","zmiana":"+0,83"},"stawka_rosnie":true,"minuty_dziennie":{"cel_2500":406,"cel_3000":599}},
+    {"kierowca":"Piotr Wiśniewski","przed":[114000,22,58],"po":[155000,29.5,79],"przyrost_24_12":[41000,7.5,21],"stawka_przed_dokladna":"570/11","stawka_po_dokladna":"3100/59","stawka_dnia_24_dokladna":"164/3","zmiana_stawki_dokladna":"470/649","wyswietlenie":{"przed":"51,82","po":"52,54","zmiana":"+0,72"},"stawka_rosnie":true,"minuty_dziennie":{"cel_2500":362,"cel_3000":552}}
+  ],
+  "flota": {
+    "przed":[341000,67,172],"po":[470000,90.5,238],"przyrost_24_12":[129000,23.5,66],
+    "stawka_przed_dokladna":"3410/67","stawka_po_dokladna":"9400/181","stawka_dnia_24_dokladna":"2580/47","zmiana_stawki_dokladna":"12590/12127",
+    "wyswietlenie":{"przed":"50,90","po":"51,93","zmiana":"+1,04"},"stawka_rosnie":true
+  },
+  "prognoza":{"od":"2026-12-25","do":"2026-12-27","dni":3,"zalozenie":"Utrzymanie skumulowanego obrotu/h danego kierowcy.","zaokraglenie":"W górę do pełnej minuty, bez wcześniejszego zaokrąglania stawki."},
+  "wniosek":"Przykładowy dzień 24 grudnia dodaje flocie 1290 zł, 23,5 h i 66 przejazdów. Skumulowany obrót/h rośnie u każdego kierowcy.",
+  "uwaga_o_zaokragleniach":"Różnica zaokrąglonych etykiet może różnić się o 0,01 zł/h od poprawnie zaokrąglonej zmiany dokładnych stawek; dotyczy Anny i floty.",
+  "granica_raportu":"Raport zapisany podczas sesji przez Analityka. To nie jest niezależny werdykt Evaluatora ani automatyczna analiza na żywo."
+}

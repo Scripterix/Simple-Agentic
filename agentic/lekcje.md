@@ -29,4 +29,33 @@ Status: **sprawdzona na dwóch przykładach — 2026-12-21**.
   przypadkach. Nie wykonano porównania z zespołem bez lekcji, więc nie
   wykazano jej przyczynowego wpływu ani ogólnej poprawy modelu.
 
+## L002 — zaokrąglaj dopiero wynik zmiany stawki
+
+Status: **sprawdzona na dwóch przypadkach tego samego zbioru — 2026-12-22**.
+
+- Błąd: w kontrolowanej demonstracji Agent od Danych odjął etykiety Anny:
+  51,79 − 50,95 = +0,84 zł/h. Evaluator zwrócił **FAIL**; zmiana
+  dokładnych stawek wynosi 5/6 zł/h, czyli po zaokrągleniu +0,83 zł/h.
+- Przyczyna: wcześniejsze zaokrąglenie dwóch wartości pośrednich.
+- Nowa reguła: po zastosowaniu L001 licz stawkę jako sumę obrotu z dni
+  podzieloną przez sumę godzin. Odejmuj dokładne stawki i dopiero zmianę
+  zaokrąglaj do 0,01 zł/h (HALF_UP). Etykiety służą do wyświetlania.
+- Zakres: porównywanie stawek przy dostępnych dokładnych kwotach i dodatnich
+  godzinach. Pieniądze sumuj w groszach; nie odtwarzaj dokładnych wartości
+  z samych etykiet. Inne rodzaje wyników mogą wymagać innego zaokrąglenia,
+  np. planowane minuty jazdy zaokrąglamy w górę.
+- Test i warunek sprawdzenia: niezależny Evaluator akceptuje poprawkę Anny
+  (107000 gr / 21 h → 145000 gr / 28 h: +0,83 zł/h) oraz pierwszy wynik
+  dla floty (341000 gr / 67 h → 470000 gr / 90,5 h: +1,04 zł/h).
+- Dowód: po przekazaniu FAIL Agent od Danych przeczytał kandydaturę L002,
+  poprawił Annę i zastosował regułę do floty. Evaluator niezależnie przeliczył
+  dni (`Fraction`, HALF_UP arytmetyką całkowitą): **PASS poprawki Anny**
+  i **PASS pierwszego wyniku floty**. Wystarczyła jedna runda poprawki.
+- Źródło obserwacji: `raport-dzien-4.json` już zawiera poprawne zmiany
+  i ostrzeżenie o zaokrągleniach. Lekcja utrwala tę obserwację;
+  nie jest naprawą błędu tego raportu.
+- Granica wniosku: Anna i flota to dwa przypadki tego samego zbioru danych,
+  nie niezależne zbiory ani dowód ogólnej poprawy modelu.
+- Przebieg i wyniki sesji: `../Session_Raport.md`.
+
 To zapis instrukcji do kolejnych zadań, bez zmiany wag modelu.
